@@ -12,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 public class Tag extends  BaseEntity{
 
-    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private TagEnum tag;
 
     // this should be the entity property name

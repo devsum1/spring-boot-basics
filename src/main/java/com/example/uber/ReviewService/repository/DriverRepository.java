@@ -13,4 +13,5 @@ public interface DriverRepository extends JpaRepository<Driver, Long> {
 
     Driver getDriverById(Long id);
 
+    Driver findByDriverName(String name);
 }

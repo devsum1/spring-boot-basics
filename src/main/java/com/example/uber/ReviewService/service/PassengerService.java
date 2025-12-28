@@ -4,6 +4,7 @@ import com.example.uber.ReviewService.dto.PassengerDto;
 import com.example.uber.ReviewService.dto.misc.PassengerGetAllRequestDto;
 import com.example.uber.ReviewService.entity.Passenger;
 import com.example.uber.ReviewService.repository.PassengerRepository;
+import jakarta.transaction.Transactional;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -65,5 +66,20 @@ public class PassengerService {
                 })
                 .orElseThrow(() -> new RuntimeException("Passenger Not Found"));
 
+    }
+
+    @Transactional
+    public Passenger createUnknownPassenger(){
+        Optional<Passenger> firstPassenger = passengerRepository.getPassengerById((long) 1);
+        Passenger unknownPassenger = Passenger
+                .builder()
+                .passengerName("Unknown")
+                .passengerReviewContent("Average Feedback")
+                .passengerReviewRating((int) (Math.random() * 5))
+                .build();
+        // since this is in transient state, this will be saved through transactional
+        firstPassenger.ifPresent(passenger -> passenger.setPassengerName("Unknow"));
+        unknownPassenger.setPassengerName("Unknown 2");
+        return unknownPassenger;
     }
 }
