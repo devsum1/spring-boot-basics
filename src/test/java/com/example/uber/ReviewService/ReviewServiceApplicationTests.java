@@ -1,11 +1,16 @@
 package com.example.uber.ReviewService;
 
+import com.example.uber.ReviewService.dto.DriverNameAndMobileDto;
+import com.example.uber.ReviewService.dto.DriverNameReviewProjection;
+import com.example.uber.ReviewService.dto.projection.DriverNameAndMobileProjection;
 import com.example.uber.ReviewService.entity.Driver;
 import com.example.uber.ReviewService.repository.DriverRepository;
 import com.example.uber.ReviewService.repository.TagRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.List;
 
 @SpringBootTest(classes = ReviewServiceApplication.class)
 class ReviewServiceApplicationTests {
@@ -36,10 +41,31 @@ class ReviewServiceApplicationTests {
         driverRepository.save(driver2);
 
     }
+
     @Test
     void testDriverNameWithRatingIndex() {
-        Driver d = driverRepository.findByDriverNameAndDriverReviewRating("John Doe",5);
+        Driver d = driverRepository.findByDriverNameAndDriverReviewRating("John Doe", 5);
         System.out.println(d);
+    }
+
+    // interface projection
+    @Test
+    void testDriverWithInterfaceProjection() {
+        List<DriverNameAndMobileProjection> allDriverResults = driverRepository.findAllBy();
+
+        for (DriverNameAndMobileProjection driverResult : allDriverResults) {
+            System.out.println(driverResult.toString());
+        }
+    }
+
+    // class based projection
+    @Test
+    void testDriverWithClassProjection() {
+        List<DriverNameReviewProjection> allDriverResults = driverRepository.findAllByName("John Smith");
+
+        for (DriverNameReviewProjection driverResult : allDriverResults) {
+            System.out.println(driverResult.toString());
+        }
     }
 
 }
