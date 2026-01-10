@@ -3,16 +3,14 @@ package com.example.uber.ReviewService.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -20,15 +18,19 @@ import org.springframework.security.web.SecurityFilterChain;
 public class WebSecurityConfig {
 
 
+    @Bean
     SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         httpSecurity
-                .formLogin(AbstractHttpConfigurer::disable) // disable default form
+                .csrf(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable) // required to disable default form
+                .httpBasic(AbstractHttpConfigurer::disable) // required to disable default form
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/login").permitAll()
-                                .anyRequest().authenticated())
-                .cors(AbstractHttpConfigurer::disable)
+                        auth.requestMatchers("/api/v1/auth/login", "/api/v1/auth/signup").permitAll()
+                                .anyRequest().authenticated()
+                )
+//                .cors(AbstractHttpConfigurer::disable)
                 .sessionManagement(httpSecuritySessionManagementConfigurer ->
-                        httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.NEVER)
+                        httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
         ;
 
@@ -36,21 +38,30 @@ public class WebSecurityConfig {
     }
 
 
-    // This Service Provide user detail to spring
-    @Bean
-    UserDetailsService userDetailsService() {
-
-        UserDetails userDetails = User.withUsername("Sumit")
-                .password(passwordEncoder().encode( "test123"))
-                .roles("user")
-                .build();
-
-        return new InMemoryUserDetailsManager(userDetails);
-    }
+    // This Service Provide and fetch User Detail from In Memory
+//    @Bean
+//    UserDetailsService userDetailsService() {
+//
+//        UserDetails userDetails = User.withUsername("Sumit")
+//                .password(passwordEncoder().encode( "test123"))
+//                .roles("user")
+//                .build();
+//
+//        return new InMemoryUserDetailsManager(userDetails);
+//    }
 
     // This is configured so spring will use bcrypt to encoding
     @Bean
     PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
     }
+
+    // Need to define so spring can inject authenticationManager
+    @Bean
+    AuthenticationManager authenticationManager(
+            AuthenticationConfiguration configuration
+    ) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
+
 }
